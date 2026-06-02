@@ -1,0 +1,48 @@
+TensorFlow & Keras: 
+استُخدمت لبناء وتدريب نموذج التصنيف (Classification)
+
+PyTorch:
+ المحرك الأساسي لنموذج التقسيم (Segmentation)
+
+Segmentation Models PyTorch (SMP):
+ مكتبة متخصصة لتوفير معماريات U-Net الجاهزة مع أوزان مدربة مسبقاً
+
+Albumentations: 
+مكتبة متقدمة لعمليات تعزيز البيانات (Data Augmentation) لتعويض نقص العينات
+
+OpenCV & PIL:
+ لمعالجة الصور طبياً وضمان دقة الألوان والتباين
+
+Pandas & NumPy: 
+لإدارة ملفات الـ Metadata والبيانات الرقمية
+
+Matplotlib & Seaborn: 
+لتوليد المخططات البيانية وعرض النتائج البصرية
+
+الخوارزميات والمعماريات (Algorithms):
+ResNet50 (للتصنيف):
+ تم استخدامها كـ Backbone لعملية Transfer Learning؛ لقدرتها العالية على حل مشكلة تلاشي الاشتقاق (Vanishing Gradient) بفضل الوصلات المتبقية (Residual Blocks)
+U-Net مع ResNet34 Encoder (للتقسيم):
+ تعتبر المعيار الذهبي في التجزئة الطبية؛ حيث تقوم الـ Encoder بضغط الصورة لفهم السياق، بينما تقوم الـ Decoder باستعادة التفاصيل المكانية لرسم الآفات بدقة
+
+مقاييس التصنيف (DR Grading):
+
+
+Accuracy:
+ نسبة التوقعات الصحيحة الإجمالية.
+
+Precision:
+ دقة الموديل عندما يقول أن العين مصابة (لتجنب الإنذارات الكاذبة)
+
+Recall (Sensitivity):
+ قدرة الموديل على اكتشاف كل حالات الإصابة فعليا
+F1-Score:
+ التوازن بين الـ Precision والـ Recall
+
+مقاييس التقسيم (Lesion Segmentation):
+Dice Coefficient (F1-Seg): 
+يقيس نسبة التداخل بين رسم الموديل ورسم الطبيب الخبير(GroundTruth)
+IoU (Intersection over Union): 
+يقيس مساحة التقاطع مقسومة على مساحة الاتحاد بين القناعين
+Precision & Recall (Pixel-wise):
+ لتقييم دقة تصنيف كل بكسل بشكل مستقل
