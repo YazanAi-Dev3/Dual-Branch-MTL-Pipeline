@@ -1,48 +1,82 @@
-# Diabetic Retinopathy Dual-Branch Inference Engine
+<div align="center">
 
-## Project Overview
-This repository contains an End-to-End Operational Pipeline for the medical diagnosis and segmentation of Diabetic Retinopathy. It adopts a Dual-Branch multi-task learning (MTL) architecture to simultaneously classify disease severity and precisely segment retinal lesions.
+# Diabetic Retinopathy — Dual-Branch Inference Engine
 
-This project is structured as a production-ready MLOps codebase, isolating final modeling notebooks, evaluation procedures, and the API backend, while omitting raw datasets, heavy artifacts, and experimental drafts.
+### Simultaneous disease grading + pixel-wise lesion segmentation, served through FastAPI
 
-## System Architecture: Dual-Branch Approach
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
+[![PyTorch](https://img.shields.io/badge/PyTorch-ResNet50%20%2B%20U--Net-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org)
+[![SMP](https://img.shields.io/badge/Segmentation_Models-PyTorch-6DB33F)](https://github.com/qubvel/segmentation_models.pytorch)
+[![FastAPI](https://img.shields.io/badge/FastAPI-REST_API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-### 1. Classification Branch (DR Grading)
-*   **Backbone:** ResNet50
-*   **Purpose:** Determines the presence and severity of Diabetic Retinopathy. 
-*   **Rationale:** ResNet50's deep residual blocks effectively counter the vanishing gradient problem, enabling the extraction of rich, high-level global features necessary for accurate classification of the overall retinal scan.
+**An end-to-end operational pipeline for the medical diagnosis of Diabetic Retinopathy — a dual-branch multi-task architecture that classifies disease severity and segments retinal lesions from the same scan.**
 
-### 2. Segmentation Branch (Lesion Segmentation)
-*   **Backbone:** U-Net with ResNet34 Encoder
-*   **Purpose:** Isolates and creates pixel-wise masks for specific retinal lesions (e.g., microaneurysms, hemorrhages, exudates).
-*   **Rationale:** The ResNet34 encoder serves to efficiently compress spatial data to understand semantic context, while the U-Net decoder reconstructs this data to precise spatial mappings, establishing a "gold standard" approach in medical image segmentation.
+</div>
 
-## End-to-End Operational Pipeline
+---
 
-The repository is organized by operational stages:
-*   `/training`: Core model development containing `classification-resnet50.ipynb` for DR grading, `segmentation-unet.ipynb` for lesion mapping, and multi-class/hybrid combinations.
-*   `/evaluation`: Final metrics evaluation pipeline containing `multiclassesevaluation.ipynb` for validation against accuracy, precision, recall (sensitivity), F1-Score, Dice Coefficient, and IoU.
-*   `/inference`: Production backend containing `AiServ.ipynb`, which implements a **FastAPI** server using `uvicorn`. This server provides a high-performance REST API (`/predict`) to serve the trained models to external healthcare applications.
+## Architecture: Two Branches, One Goal
 
-## Weights & Data Acquisition
+```mermaid
+flowchart TD
+    IN["Retinal fundus image"] --> CLS
+    IN --> SEG
 
-> [!IMPORTANT]
-> **Heavy Artifact Exclusion:** To maintain a lightweight and agile repository, all raw training datasets (`.tif` files), large PyTorch weights (`.pth` files), and bloated experimental notebooks have been omitted from this version control repository.
+    subgraph B1["Classification branch — DR grading"]
+        CLS["ResNet50<br/>deep residual blocks"] --> G["Severity grade<br/>(presence + degree of DR)"]
+    end
 
-To run the inference server (`AiServ.ipynb`) or evaluate the models locally, you must first acquire the weights and datasets:
-1.  **Download Models:** [Placeholder: Link to Hugging Face / Google Drive for `best_unet_ddr_multiclass_finetuned.pth` and other `.pth` files]
-2.  **Download Dataset:** [Placeholder: Link to Medical Data Source]
-3.  **Placement:** Place the downloaded `.pth` weight files in the root directory (or as configured in `AiServ.ipynb`) before launching the FastAPI application.
+    subgraph B2["Segmentation branch — lesion mapping"]
+        SEG["U-Net + ResNet34 encoder"] --> M["Pixel-wise lesion masks<br/>microaneurysms · hemorrhages · exudates"]
+    end
 
-## Local Setup
+    G --> API["FastAPI /predict<br/>serves both outputs to healthcare apps"]
+    M --> API
+```
 
-See the included `LOCAL_SETUP.md` for specific instructions on environment configuration and how to launch the FastAPI server using VS Code and Jupyter Notebook extensions.
+- **Classification (ResNet50):** deep residual blocks extract rich global features for accurate severity grading, countering vanishing gradients.
+- **Segmentation (U-Net + ResNet34 encoder):** the encoder compresses spatial context; the decoder reconstructs precise lesion masks — the medical-imaging gold standard.
+
+---
+
+## Operational Structure
+
+The repository is organized by MLOps stage:
+
+| Stage | Path | Contents |
+|---|---|---|
+| **Training** | `training/` | `classification-resnet50.ipynb` (DR grading), `segmentation-unet.ipynb` (lesion masks), `multi-classes.ipynb` & `hybrid-seg-class.ipynb` (combined) |
+| **Evaluation** | `evaluation/` | `multiclassesevaluation.ipynb` — accuracy, precision, sensitivity, F1, **Dice coefficient, IoU** |
+| **Inference** | `inference/` | `AiServ.ipynb` — FastAPI + Uvicorn REST server exposing `/predict` |
+
+---
+
+## Getting Started
+
+```bash
+git clone https://github.com/YazanAi-Dev3/Dual-Branch-MTL-Pipeline.git
+cd Dual-Branch-MTL-Pipeline
+```
+
+See [`LOCAL_SETUP.md`](LOCAL_SETUP.md) for environment configuration and launching the FastAPI server.
+
+> **Heavy artifacts excluded:** raw `.tif` datasets and `.pth` weights are omitted to keep the repo lightweight. Place the trained `.pth` files in the root (or as configured in `AiServ.ipynb`) before launching inference.
+
+---
 
 ## Tech Stack
-*   **Deep Learning:** PyTorch, TensorFlow/Keras, Segmentation Models PyTorch (SMP)
-*   **Computer Vision:** OpenCV, PIL, Albumentations
-*   **Backend Serving:** FastAPI, Uvicorn
-*   **Data Processing:** NumPy, Pandas
+
+| Layer | Technology |
+|---|---|
+| Deep Learning | PyTorch, Segmentation Models PyTorch (SMP) |
+| Architectures | ResNet50 (grading) · U-Net + ResNet34 (segmentation) |
+| Computer Vision | OpenCV, PIL, Albumentations |
+| Serving | FastAPI, Uvicorn |
+| Metrics | Accuracy, Precision, Sensitivity, F1, Dice, IoU |
+
+---
 
 ## License
-Licensed under the MIT License.
+
+MIT.
